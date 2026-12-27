@@ -1,5 +1,5 @@
 # tomato-backend
-#  Tomato Backend
+
 
 Tomato is a restaurant food ordering and delivery backend built using Node.js, Express, TypeScript, and PostgreSQL.
 
