@@ -1,0 +1,20 @@
+import type { Response, NextFunction } from "express";
+import type { UserRole } from "@prisma/client";
+import type { AuthRequest } from "./auth.middleware.js";
+
+export const authorizeRoles = (...allowedRoles: UserRole[]) => {
+  return (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+  ) => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to access this resource"
+      });
+    }
+
+    next();
+  };
+};
