@@ -1,11 +1,15 @@
 import { Redis } from "ioredis";
 import { env } from "./env.js";
 
-const redisConnection = new Redis({
-  host: env.REDIS_HOST,
-  port: env.REDIS_PORT,
-  maxRetriesPerRequest: null,
-});
+const redisConnection = env.REDIS_URL
+  ? new Redis(env.REDIS_URL, {
+      maxRetriesPerRequest: null,
+    })
+  : new Redis({
+      host: env.REDIS_HOST,
+      port: env.REDIS_PORT,
+      maxRetriesPerRequest: null,
+    });
 
 redisConnection.on("connect", () => {
   console.log("Redis connected successfully");
