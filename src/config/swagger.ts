@@ -224,11 +224,59 @@ const swaggerDocument = {
   }
 };
 
+
 export const registerSwagger = (app: Express) => {
-  app.get("/docs.json", (_req, res) => {
-    res.json(swaggerDocument);
+  // Serve OpenAPI JSON
+  app.get("/docs.json", (req, res) => {
+    res.json({
+      ...swaggerDocument,
+      servers: [
+        {
+          url: `${req.protocol}://${req.get("host")}`,
+          description: "Deployed API",
+        },
+      ],
+    });
   });
 
-  app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-};
+  // Serve Swagger UI using CDN assets
+  app.get("/docs", (_req, res) => {
+    res.status(200).type("html").send(`
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+          <title>Tomato Food Delivery API</title>
 
+          <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css"
+          />
+        </head>
+
+        <body>
+          <div id="swagger-ui"></div>
+
+          <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+          <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+
+          <script>
+            window.onload = function () {
+              window.ui = SwaggerUIBundle({
+                url: "/docs.json",
+                dom_id: "#swagger-ui",
+                deepLinking: true,
+                presets: [
+                  SwaggerUIBundle.presets.apis,
+                  SwaggerUIStandalonePreset
+                ],
+                layout: "StandaloneLayout"
+              });
+            };
+          </script>
+        </body>
+      </html>
+    `);
+  });
+};
